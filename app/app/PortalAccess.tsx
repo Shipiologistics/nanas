@@ -53,6 +53,6 @@ export default function PortalAccess({ role, children }: { role: string; childre
     <Link href="/">Nanas</Link>
     <h1>{status === "loading" ? "Checking your account…" : status === "denied" ? "This account cannot access this workspace." : status === "unavailable" ? "Account access is temporarily unavailable." : "Sign in to your Nanas account."}</h1>
     <p>{status === "loading" ? "Please wait while we verify access." : status === "unavailable" ? "We could not verify your account. Please try again shortly." : status === "denied" ? "The required role or account status is unavailable. Contact support, switch accounts, or return to your own workspace." : "Your bookings, messages and account information are available after sign-in."}</p>
-    {status !== "loading" && <Link style={{display:"inline-flex",alignItems:"center",minHeight:44}} href={`/auth?next=${encodeURIComponent(returnTo)}`}>{status === "denied" ? "Choose another account" : "Continue to sign in"}</Link>}
+    {status !== "loading" && <Link style={{display:"inline-flex",alignItems:"center",minHeight:44}} href={role === "admin" ? `/admin/login?next=${encodeURIComponent(returnTo)}` : `/auth?next=${encodeURIComponent(returnTo)}`}>{status === "denied" ? "Choose another account" : "Continue to sign in"}</Link>}
   </main>;
 }
