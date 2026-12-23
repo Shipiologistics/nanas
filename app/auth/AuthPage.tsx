@@ -177,7 +177,10 @@ export default function AuthPage({ capabilities, initialRole = "buyer", initialM
       </>}
       {message&&<div className="auth-message" role="status">{message}</div>}
       {showDemo && <div className="demo-access"><span>Local full-flow testing</span><div><Link href={buyerDemoHref}>Buyer demo</Link><Link href="/app/seller/overview?demo=1">Provider demo</Link><Link href="/app/admin/overview?demo=1">Admin demo</Link></div><small>{configured?"Supabase is configured; demos remain available for scenario testing.":"Supabase keys are not configured yet. Use an explicit demo for local simulation."}</small></div>}
-      <footer>By continuing, you agree to the Nanas Terms and Privacy Policy.</footer>
+      <footer>
+        Before continuing, read the draft <Link className="underline" href="/terms-and-conditions">Terms and conditions</Link>
+        {" "}and <Link className="underline" href="/privacy-policy">Privacy policy</Link>.
+      </footer>
     </div></section>
   </main>;
 }

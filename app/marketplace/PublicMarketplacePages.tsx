@@ -1126,9 +1126,9 @@ export function SafetyPage() {
               <details>
                 <summary>Where are images stored?</summary>
                 <p>
-                  The local product uses private Supabase Storage buckets with
-                  access policies. A later Cloudinary migration can preserve the
-                  same application-level permissions.
+                  Profile images can be public. Verification images use restricted
+                  Cloudinary delivery and credential PDFs use private Supabase storage.
+                  Read the <Link href="/privacy-policy">privacy policy</Link> for details.
                 </p>
               </details>
             </div>

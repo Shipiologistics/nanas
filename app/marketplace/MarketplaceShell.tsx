@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PolicyLinks } from "../(policies)/PolicyLinks";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { ReactNode, useState } from "react";
@@ -70,7 +71,7 @@ export function MarketplaceHeader() {
 }
 
 export function MarketplaceFooter() {
-  return <footer className="mp-footer"><div><Link className="mp-wordmark" href="/">Nanas<span>.</span></Link><p>Trusted care and household help across The Bahamas.</p><small>Nanas is not an emergency service.</small></div><div><b>Find help</b><Link href="/services">Care and household services</Link><Link href="/find-care">Find a provider</Link><Link href="/post-care-request">Post a request</Link></div><div><b>Provide care</b><Link href="/care-requests">Browse care requests</Link><Link href="/become-a-provider">Become a provider</Link><Link href="/auth">Provider login</Link></div><div><b>Nanas</b><Link href="/how-it-works">How it works</Link><Link href="/safety">Safety</Link><Link href="/auth">Account</Link></div><div className="mp-footer-bottom">© 2026 Nanas · The Bahamas · BSD pricing</div></footer>;
+  return <footer className="mp-footer"><div><Link className="mp-wordmark" href="/">Nanas<span>.</span></Link><p>Trusted care and household help across The Bahamas.</p><small>Nanas is not an emergency service.</small></div><div><b>Find help</b><Link href="/services">Care and household services</Link><Link href="/find-care">Find a provider</Link><Link href="/post-care-request">Post a request</Link></div><div><b>Provide care</b><Link href="/care-requests">Browse care requests</Link><Link href="/become-a-provider">Become a provider</Link><Link href="/auth">Provider login</Link></div><div><b>Nanas</b><Link href="/how-it-works">How it works</Link><Link href="/safety">Safety</Link><Link href="/auth">Account</Link></div><div className="mp-footer-bottom"><PolicyLinks />© 2026 Nanas · The Bahamas · BSD pricing</div></footer>;
 }
 
 export function MarketplacePage({ children, className = "", liveProviders = false }: { children: ReactNode; className?: string; liveProviders?: boolean }) {

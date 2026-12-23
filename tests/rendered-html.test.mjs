@@ -746,3 +746,76 @@ test("Cloudinary image uploads are signed, authenticated, and purpose-scoped", a
   assert.match(envExample, /^CLOUDINARY_API_SECRET=/m);
   assert.doesNotMatch(envExample, /^NEXT_PUBLIC_CLOUDINARY_API_SECRET=/m);
 });
+
+const policyPaths = [
+  "/terms-and-conditions", "/privacy-policy", "/payment-policy",
+  "/refund-policy", "/shipping-policy",
+];
+
+async function policyText(path) {
+  const page = await html(path);
+  return page.split("<main")[1].split("</main>")[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+}
+
+test("public policies are linked from both footers and the sign-in disclosure", async () => {
+  for (const path of ["/", "/safety"]) {
+    const footer = (await html(path)).match(/<footer\b[^>]*>[\s\S]*?<\/footer>/g)?.at(-1);
+    for (const href of policyPaths) assert.ok(footer?.includes('href="' + href + '"'), path + " missing " + href);
+  }
+  const auth = await html("/auth");
+  assert.match(auth, /href="\/privacy-policy"/);
+  assert.match(auth, /href="\/terms-and-conditions"/);
+  assert.doesNotMatch(auth, /By continuing, you agree to the Nanas Terms/);
+});
+
+test("policy pages identify the trading name, draft status and support route", async () => {
+  for (const path of policyPaths) {
+    const page = await html(path);
+    assert.match(page, /<meta name="robots" content="noindex, nofollow"/);
+    assert.equal(new URL(page.match(/<link rel="canonical" href="([^"]+)"/)[1]).pathname, path);
+    assert.match(page, /Draft for review/);
+    assert.match(page, /Business trading name/);
+    assert.match(page, /Contact Comprehensive Home Care/);
+    const address = page.match(/<address\b[^>]*>([\s\S]*?)<\/address>/)?.[1] ?? "";
+    assert.ok(address.includes("#60 Exuma Street, ENGERLASTON, Nassau-New Providence"), path);
+    assert.ok(address.includes('href="tel:+12424251164">+1 242 425 1164</a>'), path);
+    assert.match(page, /Open support case/);
+    assert.equal((page.match(/aria-current="page"/g) ?? []).length, 1);
+  }
+});
+
+test("payment and service delivery disclosures describe the test marketplace", async () => {
+  const payment = await policyText("/payment-policy");
+  assert.match(payment, /Real payments are disabled/);
+  assert.match(payment, /Bahamian dollars \(BSD\)/);
+  assert.match(payment, /does not pay for a care visit/);
+  const shipping = await policyText("/shipping-policy");
+  assert.match(shipping, /do not sell or ship physical products/);
+  assert.match(shipping, /travel charge/);
+  assert.match(shipping, /Do not expect a provider to attend a test booking/);
+});
+
+test("the simulated cancellation examples follow the stored buyer time bands", async () => {
+  const sql = await readFile(new URL("../supabase/migrations/20261005190000_validate_cancellation_preview.sql", import.meta.url), "utf8");
+  const bands = sql.match(/when v_hours >= (\d+) then (\d+) when v_hours >= (\d+) then (\d+) else (\d+) end/);
+  assert.ok(bands);
+  const [early, low, late, middle, high] = bands.slice(1).map(Number);
+  const text = await policyText("/refund-policy");
+  for (const [label, fee] of [
+    [early + " hours or more", low],
+    [late + " hours to under " + early + " hours", middle],
+    ["Under " + late + " hours", high],
+  ]) assert.ok(text.includes(label + " " + fee + "% BSD " + (100 - fee)), label);
+  assert.match(text, /no cancellation fee and records a full refund/);
+  assert.match(text, /does not automatically issue a refund/);
+});
+
+test("privacy and safety explain uploads, review and account controls consistently", async () => {
+  const privacy = await policyText("/privacy-policy");
+  for (const phrase of ["emergency contact", "Cloudinary", "browser storage", "data export", "account deletion", "restricted delivery"]) {
+    assert.ok(privacy.includes(phrase), phrase);
+  }
+  const safety = await html("/safety");
+  assert.match(safety, /Cloudinary delivery and credential PDFs use private Supabase storage/);
+  assert.doesNotMatch(safety, /later Cloudinary migration/);
+});

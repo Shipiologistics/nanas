@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PolicyLinks } from "./(policies)/PolicyLinks";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -855,7 +856,8 @@ export default function NanasHome() {
         </div>
         <div className="footer-bottom">
           <span>© 2026 Nanas. Built for The Bahamas.</span>
-          <span>Privacy · Terms · Accessibility</span>
+          <PolicyLinks />
+          <Link href="/terms-and-conditions#accessibility">Accessibility</Link>
         </div>
       </footer>
     </main>
